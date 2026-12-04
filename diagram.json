@@ -1,0 +1,196 @@
+{
+  "version": 1,
+  "author": "Nhom_DeTai_4_Advanced",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "board-esp32-devkit-c-v4",
+      "id": "esp",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "pot_mq2",
+      "top": -160,
+      "left": -100,
+      "attrs": { "label": "MQ-2 Smoke Sensor (0 - 1000 PPM)" }
+    },
+    {
+      "type": "wokwi-dht22",
+      "id": "dht1",
+      "top": -160,
+      "left": 60,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-buzzer",
+      "id": "bz1",
+      "top": -160,
+      "left": 220,
+      "attrs": { "volume": "0.8" }
+    },
+    {
+      "type": "wokwi-relay-module",
+      "id": "relay1",
+      "top": 0,
+      "left": 220,
+      "attrs": { "label": "QUẠT HÚT DC" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_alarm",
+      "top": 120,
+      "left": 180,
+      "attrs": { "color": "red", "label": "BÁO ĐỘNG" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_alarm",
+      "top": 160,
+      "left": 130,
+      "attrs": { "value": "220" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_safe",
+      "top": 120,
+      "left": 250,
+      "attrs": { "color": "green", "label": "AN TOÀN" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_safe",
+      "top": 160,
+      "left": 220,
+      "attrs": { "value": "220" }
+    },
+
+    {
+      "type": "wokwi-74hc595",
+      "id": "sr1",
+      "top": 280,
+      "left": 0,
+      "attrs": { "label": "74HC595 ZONE EXTENSION" }
+    },
+    {
+      "type": "wokwi-relay-module",
+      "id": "relay_sprinkler",
+      "top": 250,
+      "left": 220,
+      "attrs": { "label": "VAN XẢ NƯỚC (Q0)" }
+    },
+    {
+      "type": "wokwi-relay-module",
+      "id": "relay_power",
+      "top": 360,
+      "left": 220,
+      "attrs": { "label": "CẮT ĐIỆN AN TOÀN (Q1)" }
+    },
+
+    {
+      "type": "wokwi-led",
+      "id": "led_exit",
+      "top": 470,
+      "left": 150,
+      "attrs": { "color": "green", "label": "THOÁT HIỂM (Q2)" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_strobe",
+      "top": 470,
+      "left": 230,
+      "attrs": { "color": "red", "label": "ĐÈN CHỚP (Q3)" }
+    },
+
+    {
+      "type": "wokwi-led",
+      "id": "led_bar1",
+      "top": 540,
+      "left": 80,
+      "attrs": { "color": "green", "label": "BAR 1 (Q4)" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_bar2",
+      "top": 540,
+      "left": 140,
+      "attrs": { "color": "yellow", "label": "BAR 2 (Q5)" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_bar3",
+      "top": 540,
+      "left": 200,
+      "attrs": { "color": "orange", "label": "BAR 3 (Q6)" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_bar4",
+      "top": 540,
+      "left": 260,
+      "attrs": { "color": "red", "label": "BAR 4 (Q7)" }
+    }
+  ],
+  "connections": [
+    [ "pot_mq2:VCC", "esp:3V3", "red", [ "v0" ] ],
+    [ "pot_mq2:GND", "esp:GND.1", "black", [ "v0" ] ],
+    [ "pot_mq2:SIG", "esp:34", "gold", [ "v0" ] ],
+
+    [ "dht1:VCC", "esp:3V3", "red", [ "v0" ] ],
+    [ "dht1:GND", "esp:GND.1", "black", [ "v0" ] ],
+    [ "dht1:SDA", "esp:15", "blue", [ "v0" ] ],
+
+    [ "bz1:1", "esp:GND.2", "black", [ "v0" ] ],
+    [ "bz1:2", "esp:18", "orange", [ "v0" ] ],
+
+    [ "relay1:VCC", "esp:5V", "red", [ "v0" ] ],
+    [ "relay1:GND", "esp:GND.2", "black", [ "v0" ] ],
+    [ "relay1:IN", "esp:19", "purple", [ "v0" ] ],
+
+    [ "r_alarm:2", "esp:21", "red", [ "v0" ] ],
+    [ "r_alarm:1", "led_alarm:A", "red", [ "v0" ] ],
+    [ "led_alarm:C", "esp:GND.2", "black", [ "v0" ] ],
+
+    [ "r_safe:2", "esp:22", "green", [ "v0" ] ],
+    [ "r_safe:1", "led_safe:A", "green", [ "v0" ] ],
+    [ "led_safe:C", "esp:GND.2", "black", [ "v0" ] ],
+
+    [ "esp:25", "sr1:DS", "green", [ "v0" ] ],
+    [ "esp:26", "sr1:SHCP", "gold", [ "v0" ] ],
+    [ "esp:27", "sr1:STCP", "orange", [ "v0" ] ],
+
+    [ "esp:3V3", "sr1:VCC", "red", [ "v0" ] ],
+    [ "esp:3V3", "sr1:MR", "red", [ "v0" ] ],
+    [ "esp:GND.1", "sr1:GND", "black", [ "v0" ] ],
+    [ "esp:GND.1", "sr1:OE", "black", [ "v0" ] ],
+
+    [ "sr1:Q0", "relay_sprinkler:IN", "blue", [ "v0" ] ],
+    [ "relay_sprinkler:VCC", "esp:5V", "red", [ "v0" ] ],
+    [ "relay_sprinkler:GND", "esp:GND.2", "black", [ "v0" ] ],
+
+    [ "sr1:Q1", "relay_power:IN", "magenta", [ "v0" ] ],
+    [ "relay_power:VCC", "esp:5V", "red", [ "v0" ] ],
+    [ "relay_power:GND", "esp:GND.2", "black", [ "v0" ] ],
+
+    [ "sr1:Q2", "led_exit:A", "green", [ "v0" ] ],
+    [ "led_exit:C", "esp:GND.2", "black", [ "v0" ] ],
+
+    [ "sr1:Q3", "led_strobe:A", "red", [ "v0" ] ],
+    [ "led_strobe:C", "esp:GND.2", "black", [ "v0" ] ],
+
+    [ "sr1:Q4", "led_bar1:A", "green", [ "v0" ] ],
+    [ "led_bar1:C", "esp:GND.2", "black", [ "v0" ] ],
+
+    [ "sr1:Q5", "led_bar2:A", "yellow", [ "v0" ] ],
+    [ "led_bar2:C", "esp:GND.2", "black", [ "v0" ] ],
+
+    [ "sr1:Q6", "led_bar3:A", "orange", [ "v0" ] ],
+    [ "led_bar3:C", "esp:GND.2", "black", [ "v0" ] ],
+
+    [ "sr1:Q7", "led_bar4:A", "red", [ "v0" ] ],
+    [ "led_bar4:C", "esp:GND.2", "black", [ "v0" ] ]
+  ],
+  "dependencies": {}
+}

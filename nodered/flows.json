@@ -1,0 +1,1331 @@
+[
+    {
+        "id": "tab_baokhoi",
+        "type": "tab",
+        "label": "Hệ Thống Báo Khói (Đề tài 4)",
+        "disabled": false,
+        "info": "Flow xử lý dữ liệu cảm biến MQ-2, DHT22, điều khiển quạt hút và gửi cảnh báo Telegram chuẩn xác"
+    },
+    {
+        "id": "mqtt_broker_hivemq",
+        "type": "mqtt-broker",
+        "name": "HiveMQ Public Broker",
+        "broker": "broker.hivemq.com",
+        "port": "1883",
+        "clientid": "NodeRED_Smoke_Server_Client_N13",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": "4",
+        "keepalive": "60",
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "ui_tab_main",
+        "type": "ui_tab",
+        "name": "Báo Khói Thông Minh",
+        "icon": "dashboard",
+        "order": 1,
+        "disabled": false,
+        "hidden": false
+    },
+    {
+        "id": "024b5225cb96bf74",
+        "type": "ui_base",
+        "theme": {
+            "name": "theme-dark",
+            "lightTheme": {
+                "default": "#0094CE",
+                "baseColor": "#0094CE",
+                "baseFont": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen-Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif",
+                "edited": false
+            },
+            "darkTheme": {
+                "default": "#097479",
+                "baseColor": "#1565C0",
+                "baseFont": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen-Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif",
+                "edited": true
+            },
+            "customTheme": {
+                "name": "Untitled Theme 1",
+                "default": "#4B7930",
+                "baseColor": "#4B7930",
+                "baseFont": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen-Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif"
+            },
+            "themeState": {
+                "base-color": {
+                    "default": "#1565C0",
+                    "value": "#1565C0",
+                    "edited": false
+                },
+                "page-titlebar-backgroundColor": {
+                    "value": "#0D47A1",
+                    "edited": false
+                },
+                "page-backgroundColor": {
+                    "value": "#121212",
+                    "edited": false
+                },
+                "page-sidebar-backgroundColor": {
+                    "value": "#1E1E1E",
+                    "edited": false
+                },
+                "group-textColor": {
+                    "value": "#64B5F6",
+                    "edited": false
+                },
+                "group-borderColor": {
+                    "value": "#333333",
+                    "edited": false
+                },
+                "group-backgroundColor": {
+                    "value": "#1E1E1E",
+                    "edited": false
+                },
+                "widget-textColor": {
+                    "value": "#EEEEEE",
+                    "edited": false
+                },
+                "widget-backgroundColor": {
+                    "value": "#1565C0",
+                    "edited": false
+                },
+                "widget-borderColor": {
+                    "value": "#333333",
+                    "edited": false
+                },
+                "base-font": {
+                    "value": "-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen-Sans,Ubuntu,Cantarell,Helvetica Neue,sans-serif"
+                }
+            },
+            "angularTheme": {
+                "primary": "indigo",
+                "accents": "blue",
+                "warn": "red",
+                "background": "grey",
+                "palette": "dark"
+            }
+        },
+        "site": {
+            "name": "Hệ Thống Báo Khói Cảnh Báo Sớm - IoT Sense",
+            "hideToolbar": "false",
+            "allowSwipe": "false",
+            "lockMenu": "false",
+            "allowTempTheme": "true",
+            "dateFormat": "DD/MM/YYYY",
+            "sizes": {
+                "sx": 48,
+                "sy": 48,
+                "gx": 6,
+                "gy": 6,
+                "cx": 6,
+                "cy": 6,
+                "px": 0,
+                "py": 0
+            }
+        }
+    },
+    {
+        "id": "ui_group_status",
+        "type": "ui_group",
+        "name": "TỔNG QUAN HỆ THỐNG AN TOÀN",
+        "tab": "ui_tab_main",
+        "order": 1,
+        "disp": true,
+        "width": 20,
+        "collapse": false
+    },
+    {
+        "id": "ui_group_monitor",
+        "type": "ui_group",
+        "name": "GIÁM SÁT CẢM BIẾN THỜI GIAN THỰC",
+        "tab": "ui_tab_main",
+        "order": 2,
+        "disp": true,
+        "width": 10,
+        "collapse": false
+    },
+    {
+        "id": "ui_group_control",
+        "type": "ui_group",
+        "name": "ĐIỀU KHIỂN & CẤU HÌNH NGƯỠNG",
+        "tab": "ui_tab_main",
+        "order": 3,
+        "disp": true,
+        "width": 10,
+        "collapse": false
+    },
+    {
+        "id": "ui_group_telegram",
+        "type": "ui_group",
+        "name": "CẢNH BÁO TELEGRAM & KẾT NỐI",
+        "tab": "ui_tab_main",
+        "order": 4,
+        "disp": true,
+        "width": 20,
+        "collapse": false
+    },
+    {
+        "id": "sub_mqtt_telemetry",
+        "type": "mqtt in",
+        "z": "tab_baokhoi",
+        "name": "Sub Telemetry (iot/n13_baokhoi/telemetry)",
+        "topic": "iot/n13_baokhoi/telemetry",
+        "qos": "0",
+        "datatype": "utf8",
+        "broker": "mqtt_broker_hivemq",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 150,
+        "y": 120,
+        "wires": [
+            [
+                "fn_parse_telemetry",
+                "debug_telemetry",
+                "trigger_offline_watchdog"
+            ]
+        ]
+    },
+    {
+        "id": "debug_telemetry",
+        "type": "debug",
+        "z": "tab_baokhoi",
+        "name": "Log Telemetry",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 390,
+        "y": 60,
+        "wires": []
+    },
+    {
+        "id": "fn_parse_telemetry",
+        "type": "function",
+        "z": "tab_baokhoi",
+        "name": "Phân Tách Dữ Liệu ESP32",
+        "func": "let data = msg.payload;\nif (typeof data === 'string') {\n    try { data = JSON.parse(data); } catch(e) { return null; }\n}\n\nlet msgSmoke = { payload: data.smoke_ppm != null ? data.smoke_ppm : 0 };\nlet msgTemp  = { payload: data.temperature != null ? data.temperature : 0 };\nlet msgHum   = { payload: data.humidity != null ? data.humidity : 0 };\n\nlet isAlarm = (data.alarm_state === 'CRITICAL');\nlet statusInfo = {\n    isOffline: false,\n    isAlarm: isAlarm,\n    smoke: data.smoke_ppm != null ? data.smoke_ppm : 0,\n    temp: data.temperature != null ? data.temperature : 0,\n    humidity: data.humidity != null ? data.humidity : 0,\n    fan: data.fan_state || 'OFF',\n    buzzer: data.buzzer_state || 'OFF',\n    mode: data.mode || 'AUTO',\n    time: new Date().toLocaleTimeString('vi-VN')\n};\nlet msgStatus = { payload: statusInfo };\n\n// Đồng bộ đúng kiểu chuỗi 'ON' / 'OFF' với ui_switch_fan\nlet msgFan = { payload: (data.fan_state === 'ON' ? 'ON' : 'OFF') };\n\nlet msgBuzzer = { payload: (data.buzzer_state === 'ON' ? '🔊 Đang hú còi' : '🔕 Yên lặng (Tắt)') };\nlet msgFanText = { payload: (data.fan_state === 'ON' ? '🌀 Bật' : '⏸️ Tắt') + (data.mode === 'MANUAL' ? ' [Thủ công]' : ' [Auto]') };\n\nglobal.set('last_telemetry', data);\n\nlet msgSmokeTh = { payload: (data.smoke_th != null ? data.smoke_th : 400) };\nlet msgTempTh  = { payload: (data.temp_th != null ? data.temp_th : 55.0) };\n\nlet hVal = data.humidity != null ? data.humidity : 60;\nlet hText = '';\nlet hColor = '#00E676';\nif (hVal < 35) {\n    hText = '⚠️ HANH KHÔ (< 35%): Nguy cơ bén lửa cao!';\n    hColor = '#FF9800';\n} else if (hVal <= 75) {\n    hText = '✅ Độ ẩm an toàn, lý tưởng (35 - 75%)';\n    hColor = '#00E676';\n} else {\n    hText = '💧 Độ ẩm cao (> 75%): Môi trường ẩm ướt';\n    hColor = '#0288D1';\n}\nlet msgHumStatus = { payload: `<span style=\"color: ${hColor}; font-weight: bold;\">${hText}</span>` };\n\nlet mask = data.output_mask != null ? data.output_mask : 0x04;\nlet maskHex = data.mask_hex || ('0x' + (mask < 16 ? '0' : '') + mask.toString(16).toUpperCase());\nlet msg595 = {\n    payload: {\n        mask: mask,\n        mask_hex: maskHex,\n        sprinkler: (mask & 1) !== 0,\n        power: (mask & 2) !== 0,\n        exit: (mask & 4) !== 0,\n        strobe: (mask & 8) !== 0,\n        bar1: (mask & 16) !== 0,\n        bar2: (mask & 32) !== 0,\n        bar3: (mask & 64) !== 0,\n        bar4: (mask & 128) !== 0\n    }\n};\n\nreturn [msgSmoke, msgTemp, msgHum, msgStatus, msgFan, msgBuzzer, msgFanText, msgSmokeTh, msgTempTh, msgHumStatus, msg595];",
+        "outputs": 11,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 420,
+        "y": 140,
+        "wires": [
+            [
+                "ui_gauge_smoke"
+            ],
+            [
+                "ui_chart_temp"
+            ],
+            [
+                "ui_gauge_hum"
+            ],
+            [
+                "ui_template_status"
+            ],
+            [
+                "ui_switch_fan"
+            ],
+            [
+                "ui_text_buzzer"
+            ],
+            [
+                "ui_text_fanstate"
+            ],
+            [
+                "ui_text_current_th",
+                "ui_slider_set_th"
+            ],
+            [
+                "ui_text_current_temp_th",
+                "ui_slider_set_temp_th"
+            ],
+            [
+                "ui_text_hum_status"
+            ],
+            [
+                "ui_template_595_status"
+            ]
+        ]
+    },
+    {
+        "id": "ui_template_status",
+        "type": "ui_template",
+        "z": "tab_baokhoi",
+        "group": "ui_group_status",
+        "name": "Banner Trạng Thái Cảnh Báo",
+        "order": 1,
+        "width": 20,
+        "height": 3,
+        "format": "<div style=\"display: flex; align-items: center; justify-content: space-between; padding: 16px 24px; border-radius: 12px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: {{msg.payload.isOffline !== false ? 'linear-gradient(135deg, #1e293b 0%, #334155 100%)' : (msg.payload.isAlarm ? 'linear-gradient(135deg, #b71c1c 0%, #e53935 100%)' : 'linear-gradient(135deg, #1b5e20 0%, #2e7d32 100%)')}}; color: #FFFFFF; box-shadow: 0 4px 15px {{msg.payload.isOffline !== false ? 'rgba(15,23,42,0.4)' : (msg.payload.isAlarm ? 'rgba(229,57,53,0.35)' : 'rgba(46,125,50,0.25)')}}; border: 1px solid {{msg.payload.isOffline !== false ? '#475569' : (msg.payload.isAlarm ? '#ff5252' : '#4caf50')}}; min-height: 80px; box-sizing: border-box;\">\n    <div style=\"display: flex; align-items: center; gap: 20px;\">\n        <div style=\"width: 52px; height: 52px; min-width: 52px; border-radius: 50%; background: rgba(255,255,255,0.16); display: flex; align-items: center; justify-content: center; font-size: 26px;\">\n            <i class=\"fa {{msg.payload.isOffline !== false ? 'fa-plug' : (msg.payload.isAlarm ? 'fa-fire' : 'fa-shield')}}\"></i>\n        </div>\n        <div>\n            <div style=\"font-size: 1.25rem; font-weight: 700; letter-spacing: 0.3px; line-height: 1.3;\">\n                {{msg.payload.isOffline !== false ? 'CHƯA KẾT NỐI THIẾT BỊ (OFFLINE) — Đang chờ tín hiệu ESP32...' : (msg.payload.isAlarm ? 'BÁO ĐỘNG KHẨN CẤP: NGUY CƠ CHÁY / KHÓI CAO!' : 'HỆ THỐNG AN TOÀN — MÔI TRƯỜNG BÌNH THƯỜNG')}}\n            </div>\n            <div style=\"display: flex; gap: 10px; margin-top: 8px; flex-wrap: wrap;\">\n                <span style=\"background: rgba(0,0,0,0.25); padding: 4px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 600;\">\n                    Khói: <b>{{msg.payload.smoke != null ? msg.payload.smoke : '--'}} PPM</b>\n                </span>\n                <span style=\"background: rgba(0,0,0,0.25); padding: 4px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 600;\">\n                    Nhiệt: <b>{{msg.payload.temp != null ? msg.payload.temp : '--'}} °C</b>\n                </span>\n                <span style=\"background: rgba(0,0,0,0.25); padding: 4px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 600;\">\n                    Ẩm: <b>{{msg.payload.humidity != null ? msg.payload.humidity : '--'}}%</b>\n                </span>\n                <span style=\"background: rgba(0,0,0,0.25); padding: 4px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 600;\">\n                    Quạt: <b>{{msg.payload.fan || 'OFF'}} [{{msg.payload.mode || 'AUTO'}}]</b>\n                </span>\n                <span style=\"background: rgba(0,0,0,0.25); padding: 4px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 600;\">\n                    Còi: <b>{{msg.payload.buzzer || 'OFF'}}</b>\n                </span>\n            </div>\n        </div>\n    </div>\n    <div style=\"text-align: right; min-width: 140px; border-left: 1px solid rgba(255,255,255,0.25); padding-left: 20px;\">\n        <div style=\"font-size: 0.75rem; text-transform: uppercase; opacity: 0.85; letter-spacing: 0.5px;\">Cập nhật lúc</div>\n        <div style=\"font-size: 1.25rem; font-weight: 700; color: #FFFFFF; font-family: monospace;\">{{msg.payload.time || '--:--:--'}}</div>\n    </div>\n</div>",
+        "storeOutMessages": false,
+        "fwdInMessages": false,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 750,
+        "y": 60,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "ui_gauge_smoke",
+        "type": "ui_gauge",
+        "z": "tab_baokhoi",
+        "name": "Nồng Độ Khói MQ-2",
+        "group": "ui_group_monitor",
+        "order": 1,
+        "width": 5,
+        "height": 4,
+        "gtype": "gage",
+        "title": "NỒNG ĐỘ KHÓI (MQ-2)",
+        "label": "PPM",
+        "format": "{{value}} PPM",
+        "min": 0,
+        "max": 1000,
+        "colors": [
+            "#00E676",
+            "#FFD600",
+            "#FF1744"
+        ],
+        "seg1": "350",
+        "seg2": "500",
+        "diff": false,
+        "className": "",
+        "x": 730,
+        "y": 120,
+        "wires": []
+    },
+    {
+        "id": "ui_chart_temp",
+        "type": "ui_chart",
+        "z": "tab_baokhoi",
+        "name": "Biểu Đồ Nhiệt Độ DHT22",
+        "group": "ui_group_monitor",
+        "order": 3,
+        "width": 10,
+        "height": 4,
+        "label": "ĐỒ THỊ BIẾN THIÊN NHIỆT ĐỘ (°C)",
+        "chartType": "line",
+        "legend": "false",
+        "xformat": "HH:mm:ss",
+        "interpolate": "linear",
+        "nodata": "Đang nhận dữ liệu từ ESP32...",
+        "dot": false,
+        "ymin": "0",
+        "ymax": "80",
+        "removeOlder": "10",
+        "removeOlderPoints": "",
+        "removeOlderUnit": "60",
+        "cutout": 0,
+        "useOneColor": false,
+        "useUTC": false,
+        "colors": [
+            "#FF7043",
+            "#aec7e8",
+            "#ff7f0e",
+            "#2ca02c"
+        ],
+        "outputs": 1,
+        "useDifferentColor": false,
+        "className": "",
+        "x": 740,
+        "y": 180,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "ui_gauge_hum",
+        "type": "ui_gauge",
+        "z": "tab_baokhoi",
+        "name": "Độ Ẩm Không Khí",
+        "group": "ui_group_monitor",
+        "order": 2,
+        "width": 5,
+        "height": 4,
+        "gtype": "gage",
+        "title": "ĐỘ ẨM KHÔNG KHÍ (DHT22)",
+        "label": "%",
+        "format": "{{value}} %",
+        "min": 0,
+        "max": 100,
+        "colors": [
+            "#FFB300",
+            "#00E676",
+            "#0288D1"
+        ],
+        "seg1": "35",
+        "seg2": "75",
+        "diff": false,
+        "className": "",
+        "x": 720,
+        "y": 240,
+        "wires": []
+    },
+    {
+        "id": "ui_switch_fan",
+        "type": "ui_switch",
+        "z": "tab_baokhoi",
+        "name": "Công Tắc Quạt Hút",
+        "label": "Quạt Hút Khói (Relay)",
+        "tooltip": "Bật / Tắt cưỡng bức quạt",
+        "group": "ui_group_control",
+        "order": 1,
+        "width": 6,
+        "height": 1,
+        "passthru": false,
+        "decouple": "true",
+        "topic": "iot/n13_baokhoi/cmd/fan",
+        "topicType": "str",
+        "style": "",
+        "onvalue": "ON",
+        "onvalueType": "str",
+        "onicon": "fa-spin fa-refresh",
+        "oncolor": "#00E676",
+        "offvalue": "OFF",
+        "offvalueType": "str",
+        "officon": "fa-power-off",
+        "offcolor": "#9E9E9E",
+        "animate": true,
+        "className": "",
+        "x": 720,
+        "y": 300,
+        "wires": [
+            [
+                "pub_mqtt_fan",
+                "fn_ui_toast"
+            ]
+        ]
+    },
+    {
+        "id": "ui_text_fanstate",
+        "type": "ui_template",
+        "z": "tab_baokhoi",
+        "group": "ui_group_control",
+        "order": 3,
+        "width": 5,
+        "height": 1,
+        "name": "Trạng Thái Quạt",
+        "label": "",
+        "format": "<div style=\"display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: #131d2e; border: 1px solid #1e293b; border-radius: 8px; width: 100%; box-sizing: border-box;\">\n    <span style=\"color: #94a3b8; font-size: 0.88rem; font-weight: 500;\">Quạt hút:</span>\n    <b style=\"font-size: 0.88rem; color: #FFFFFF;\">{{msg.payload || '⏸️ Tắt [Auto]'}}</b>\n</div>",
+        "layout": "row-spread",
+        "className": "",
+        "x": 720,
+        "y": 340,
+        "wires": [],
+        "storeOutMessages": false,
+        "fwdInMessages": false,
+        "resendOnRefresh": true,
+        "templateScope": "local"
+    },
+    {
+        "id": "ui_btn_auto_fan",
+        "type": "ui_button",
+        "z": "tab_baokhoi",
+        "name": "Nút Đặt Quạt Tự Động",
+        "group": "ui_group_control",
+        "order": 2,
+        "width": 4,
+        "height": 1,
+        "passthru": false,
+        "label": "ĐẶT AUTO",
+        "tooltip": "Đưa quạt về chạy tự động theo cảm biến",
+        "color": "#FFFFFF",
+        "bgcolor": "#0288D1",
+        "icon": "fa-refresh",
+        "payload": "AUTO",
+        "payloadType": "str",
+        "topic": "iot/n13_baokhoi/cmd/fan",
+        "topicType": "str",
+        "x": 410,
+        "y": 300,
+        "wires": [
+            [
+                "pub_mqtt_fan",
+                "fn_ui_toast"
+            ]
+        ]
+    },
+    {
+        "id": "ui_text_buzzer",
+        "type": "ui_template",
+        "z": "tab_baokhoi",
+        "group": "ui_group_control",
+        "order": 4,
+        "width": 5,
+        "height": 1,
+        "name": "Trạng Thái Còi",
+        "label": "",
+        "format": "<div style=\"display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: #131d2e; border: 1px solid #1e293b; border-radius: 8px; width: 100%; box-sizing: border-box;\">\n    <span style=\"color: #94a3b8; font-size: 0.88rem; font-weight: 500;\">Còi chíp:</span>\n    <b style=\"font-size: 0.88rem; color: #FFFFFF;\">{{msg.payload || '🔕 Yên lặng (Tắt)'}}</b>\n</div>",
+        "layout": "row-spread",
+        "className": "",
+        "x": 720,
+        "y": 380,
+        "wires": [],
+        "storeOutMessages": false,
+        "fwdInMessages": false,
+        "resendOnRefresh": true,
+        "templateScope": "local"
+    },
+    {
+        "id": "ui_btn_mute",
+        "type": "ui_button",
+        "z": "tab_baokhoi",
+        "name": "Nút Tắt Còi Khẩn Cấp",
+        "group": "ui_group_control",
+        "order": 5,
+        "width": 10,
+        "height": 1,
+        "passthru": false,
+        "label": "TẮT CÒI BÁO ĐỘNG (MUTE)",
+        "tooltip": "Tắt còi báo động tại chỗ",
+        "color": "#FFFFFF",
+        "bgcolor": "#D32F2F",
+        "icon": "fa-bell-slash",
+        "payload": "MUTE",
+        "payloadType": "str",
+        "topic": "iot/n13_baokhoi/cmd/buzzer",
+        "topicType": "str",
+        "x": 410,
+        "y": 360,
+        "wires": [
+            [
+                "pub_mqtt_buzzer",
+                "fn_ui_toast"
+            ]
+        ]
+    },
+    {
+        "id": "pub_mqtt_fan",
+        "type": "mqtt out",
+        "z": "tab_baokhoi",
+        "name": "Pub Lệnh Quạt",
+        "topic": "iot/n13_baokhoi/cmd/fan",
+        "qos": "0",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "mqtt_broker_hivemq",
+        "x": 1000,
+        "y": 300,
+        "wires": []
+    },
+    {
+        "id": "pub_mqtt_buzzer",
+        "type": "mqtt out",
+        "z": "tab_baokhoi",
+        "name": "Pub Lệnh Còi",
+        "topic": "iot/n13_baokhoi/cmd/buzzer",
+        "qos": "0",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "mqtt_broker_hivemq",
+        "x": 1000,
+        "y": 360,
+        "wires": []
+    },
+    {
+        "id": "sub_mqtt_alert",
+        "type": "mqtt in",
+        "z": "tab_baokhoi",
+        "name": "Sub Alert Event (iot/n13_baokhoi/alert)",
+        "topic": "iot/n13_baokhoi/alert",
+        "qos": "1",
+        "datatype": "utf8",
+        "broker": "mqtt_broker_hivemq",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 140,
+        "y": 480,
+        "wires": [
+            [
+                "delay_rate_limit"
+            ]
+        ]
+    },
+    {
+        "id": "inject_test_telegram",
+        "type": "inject",
+        "z": "tab_baokhoi",
+        "name": "👉 Bấm Thử Gửi Telegram (Node)",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{\"event\":\"FIRE_SMOKE_ALARM\",\"level\":\"CRITICAL\",\"reason\":\"[TEST THỰC TẾ] Nồng độ khói thử nghiệm vượt 520 PPM!\",\"smoke_ppm\":520.5,\"temperature\":32.8,\"fan_status\":\"ON\",\"timestamp\":1000}",
+        "payloadType": "json",
+        "x": 180,
+        "y": 540,
+        "wires": [
+            [
+                "fn_prepare_telegram_alert"
+            ]
+        ]
+    },
+    {
+        "id": "ui_btn_test_telegram",
+        "type": "ui_button",
+        "z": "tab_baokhoi",
+        "name": "Nút Test Telegram Dashboard",
+        "group": "ui_group_telegram",
+        "order": 1,
+        "width": 5,
+        "height": 1,
+        "passthru": false,
+        "label": "TEST GỬI TELEGRAM",
+        "tooltip": "Gửi ngay 1 tin nhắn thử nghiệm về Telegram để xác nhận kết nối",
+        "color": "#FFFFFF",
+        "bgcolor": "#0088cc",
+        "icon": "fa-paper-plane",
+        "payload": "{\"event\":\"FIRE_SMOKE_ALARM\",\"level\":\"CRITICAL\",\"reason\":\"[BẤM TEST TỪ DASHBOARD] Kiểm tra tính năng gửi tin nhắn Telegram thành công!\",\"smoke_ppm\":600.0,\"temperature\":35.0,\"fan_status\":\"ON\"}",
+        "payloadType": "json",
+        "topic": "",
+        "topicType": "str",
+        "x": 170,
+        "y": 600,
+        "wires": [
+            [
+                "fn_prepare_telegram_alert"
+            ]
+        ]
+    },
+    {
+        "id": "delay_rate_limit",
+        "type": "delay",
+        "z": "tab_baokhoi",
+        "name": "Chống Spam (1 tin / 10s)",
+        "pauseType": "rate",
+        "timeout": "5",
+        "timeoutUnits": "seconds",
+        "rate": "1",
+        "nbRateUnits": "10",
+        "rateUnits": "second",
+        "randomFirst": "1",
+        "randomLast": "5",
+        "randomUnits": "seconds",
+        "drop": true,
+        "allowrate": false,
+        "outputs": 1,
+        "x": 420,
+        "y": 480,
+        "wires": [
+            [
+                "fn_prepare_telegram_alert"
+            ]
+        ]
+    },
+    {
+        "id": "fn_prepare_telegram_alert",
+        "type": "function",
+        "z": "tab_baokhoi",
+        "name": "Tạo Tin Nhắn HTML Telegram Chuẩn",
+        "func": "let alert = msg.payload || {};\nif (typeof alert === 'string') {\n    try { alert = JSON.parse(alert); } catch(e) { alert = { reason: msg.payload }; }\n}\n\n// Token & Chat ID của người dùng\nlet botToken = '9010538245:AAF287Z6pvtUNKGlq0cazDsQruk8XrmKR34';\nlet chatId = global.get('telegram_chat_id') || '6938507892';\n\nlet now = new Date();\nlet timeStr = now.toLocaleTimeString('vi-VN') + ' ' + now.toLocaleDateString('vi-VN');\n\n// Dùng định dạng HTML (parse_mode: 'HTML') - AN TOÀN TUYỆT ĐỐI, không bị lỗi cú pháp như Markdown\nlet text = `🚨🚨 <b>[BÁO ĐỘNG KHÓI / CHÁY KHẨN CẤP]</b> 🚨🚨\\n` +\n           `━━━━━━━━━━━━━━━━━━━━━━\\n` +\n           `⚠️ <b>Sự cố:</b> ${alert.reason || 'Nồng độ khói vượt ngưỡng an toàn!'}\\n` +\n           `🔥 <b>Khói MQ-2:</b> <b>${alert.smoke_ppm != null ? alert.smoke_ppm : 0} PPM</b>\\n` +\n           `🌡️ <b>Nhiệt độ DHT22:</b> <b>${alert.temperature != null ? alert.temperature : 0} °C</b>\\n` +\n           `🌀 <b>Quạt hút DC:</b> ĐÃ TỰ ĐỘNG BẬT (Relay ON)\\n` +\n           `🔔 <b>Còi Buzzer:</b> ĐANG PHÁT TÍN HIỆU 2000Hz\\n` +\n           `⏰ <b>Thời gian:</b> ${timeStr}\\n` +\n           `━━━━━━━━━━━━━━━━━━━━━━\\n` +\n           `👉 <b>Lệnh điều khiển từ xa:</b>\\n` +\n           `• <code>/tat_coi</code> : Tắt tiếng còi\\n` +\n           `• <code>/tat_quat</code> : Tắt quạt\\n` +\n           `• <code>/trangthai</code> : Xem tình trạng hệ thống`;\n\nmsg.url = `https://api.telegram.org/bot${botToken}/sendMessage`;\nmsg.method = 'POST';\nmsg.headers = { 'Content-Type': 'application/json' };\nmsg.payload = {\n    chat_id: chatId,\n    text: text,\n    parse_mode: 'HTML'\n};\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 450,
+        "y": 560,
+        "wires": [
+            [
+                "http_send_telegram",
+                "debug_telegram_msg"
+            ]
+        ]
+    },
+    {
+        "id": "http_send_telegram",
+        "type": "http request",
+        "z": "tab_baokhoi",
+        "name": "POST Telegram API",
+        "method": "use",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 730,
+        "y": 540,
+        "wires": [
+            [
+                "fn_tele_response",
+                "debug_telegram_res"
+            ]
+        ]
+    },
+    {
+        "id": "fn_tele_response",
+        "type": "function",
+        "z": "tab_baokhoi",
+        "name": "Xử Lý Kết Quả Telegram",
+        "func": "let res = msg.payload;\nlet now = new Date().toLocaleTimeString('vi-VN');\n\nif (res && res.ok === true) {\n    return { payload: `✅ Đã gửi cảnh báo thành công về Telegram lúc ${now}! (ID: ${res.result.message_id})` };\n} else {\n    let errDesc = (res && res.description) ? res.description : JSON.stringify(res);\n    return { payload: `❌ Lỗi gửi Telegram (${now}): ${errDesc}` };\n}",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 970,
+        "y": 540,
+        "wires": [
+            [
+                "ui_text_telegram_result"
+            ]
+        ]
+    },
+    {
+        "id": "ui_text_telegram_result",
+        "type": "ui_template",
+        "z": "tab_baokhoi",
+        "group": "ui_group_telegram",
+        "order": 2,
+        "width": 15,
+        "height": 1,
+        "name": "Trạng Thái Gửi Telegram",
+        "label": "Nhật ký Telegram:",
+        "format": "<div style=\"display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: #131d2e; border: 1px solid #1e293b; border-radius: 8px; width: 100%; box-sizing: border-box;\">\n    <span style=\"color: #94a3b8; font-size: 0.9rem; font-weight: 600; white-space: nowrap;\">Nhật ký Telegram:</span>\n    <div style=\"font-size: 0.9rem; font-weight: 600; color: #e2e8f0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;\">\n        {{msg.payload || 'Sẵn sàng — Chưa có hoạt động mới'}}\n    </div>\n</div>",
+        "layout": "row-spread",
+        "className": "",
+        "x": 1230,
+        "y": 540,
+        "wires": [],
+        "storeOutMessages": false,
+        "fwdInMessages": false,
+        "resendOnRefresh": true,
+        "templateScope": "local"
+    },
+    {
+        "id": "debug_telegram_msg",
+        "type": "debug",
+        "z": "tab_baokhoi",
+        "name": "Telegram Payload",
+        "active": false,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 730,
+        "y": 600,
+        "wires": []
+    },
+    {
+        "id": "debug_telegram_res",
+        "type": "debug",
+        "z": "tab_baokhoi",
+        "name": "Telegram API Response",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 990,
+        "y": 600,
+        "wires": []
+    },
+    {
+        "id": "ui_text_current_th",
+        "type": "ui_template",
+        "z": "tab_baokhoi",
+        "group": "ui_group_control",
+        "order": 7,
+        "width": 3,
+        "height": 1,
+        "name": "Ngưỡng Khói Kích Hoạt",
+        "label": "",
+        "format": "<div style=\"display: flex; align-items: center; justify-content: flex-end; height: 100%; padding-right: 4px;\">\n    <span style=\"color: #FFB300; font-weight: 700; font-size: 1.05rem;\">{{msg.payload || 400}} PPM</span>\n</div>",
+        "layout": "row-spread",
+        "className": "",
+        "x": 720,
+        "y": 420,
+        "wires": [],
+        "storeOutMessages": false,
+        "fwdInMessages": false,
+        "resendOnRefresh": true,
+        "templateScope": "local"
+    },
+    {
+        "id": "ui_slider_set_th",
+        "type": "ui_slider",
+        "z": "tab_baokhoi",
+        "name": "Slider Chỉnh Ngưỡng Khói",
+        "label": "Ngưỡng báo Khói (PPM):",
+        "tooltip": "Kéo để thay đổi ngưỡng báo khói",
+        "group": "ui_group_control",
+        "order": 6,
+        "width": 7,
+        "height": 1,
+        "passthru": false,
+        "outs": "end",
+        "topic": "threshold",
+        "topicType": "str",
+        "min": 100,
+        "max": 900,
+        "step": 50,
+        "className": "",
+        "x": 420,
+        "y": 420,
+        "wires": [
+            [
+                "fn_format_threshold"
+            ]
+        ]
+    },
+    {
+        "id": "fn_format_threshold",
+        "type": "function",
+        "z": "tab_baokhoi",
+        "name": "Tạo Gói Cấu Hình Ngưỡng",
+        "func": "let val = parseInt(msg.payload);\nmsg.payload = JSON.stringify({\n    smoke_threshold: val\n});\nmsg.topic = 'iot/n13_baokhoi/cmd/threshold';\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 710,
+        "y": 460,
+        "wires": [
+            [
+                "pub_mqtt_threshold",
+                "fn_ui_toast"
+            ]
+        ]
+    },
+    {
+        "id": "pub_mqtt_threshold",
+        "type": "mqtt out",
+        "z": "tab_baokhoi",
+        "name": "Pub Cập Nhật Ngưỡng",
+        "topic": "iot/n13_baokhoi/cmd/threshold",
+        "qos": "1",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "mqtt_broker_hivemq",
+        "x": 1010,
+        "y": 460,
+        "wires": []
+    },
+    {
+        "id": "ui_text_current_temp_th",
+        "type": "ui_template",
+        "z": "tab_baokhoi",
+        "group": "ui_group_control",
+        "order": 9,
+        "width": 3,
+        "height": 1,
+        "name": "Ngưỡng Nhiệt Kích Hoạt",
+        "label": "",
+        "format": "<div style=\"display: flex; align-items: center; justify-content: flex-end; height: 100%; padding-right: 4px;\">\n    <span style=\"color: #FF7043; font-weight: 700; font-size: 1.05rem;\">{{msg.payload || 55.0}} °C</span>\n</div>",
+        "layout": "row-spread",
+        "className": "",
+        "x": 720,
+        "y": 500,
+        "wires": [],
+        "storeOutMessages": false,
+        "fwdInMessages": false,
+        "resendOnRefresh": true,
+        "templateScope": "local"
+    },
+    {
+        "id": "ui_slider_set_temp_th",
+        "type": "ui_slider",
+        "z": "tab_baokhoi",
+        "name": "Slider Chỉnh Ngưỡng Nhiệt",
+        "label": "Ngưỡng báo Nhiệt (°C):",
+        "tooltip": "Kéo để thay đổi ngưỡng báo nhiệt độ",
+        "group": "ui_group_control",
+        "order": 8,
+        "width": 7,
+        "height": 1,
+        "passthru": false,
+        "outs": "end",
+        "topic": "temp_threshold",
+        "topicType": "str",
+        "min": 40,
+        "max": 90,
+        "step": 1,
+        "className": "",
+        "x": 420,
+        "y": 500,
+        "wires": [
+            [
+                "fn_format_temp_threshold"
+            ]
+        ]
+    },
+    {
+        "id": "fn_format_temp_threshold",
+        "type": "function",
+        "z": "tab_baokhoi",
+        "name": "Tạo Gói Cấu Hình Ngưỡng Nhiệt",
+        "func": "let val = parseFloat(msg.payload);\nmsg.payload = JSON.stringify({\n    temp_threshold: val\n});\nmsg.topic = 'iot/n13_baokhoi/cmd/threshold';\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 710,
+        "y": 540,
+        "wires": [
+            [
+                "pub_mqtt_threshold",
+                "fn_ui_toast"
+            ]
+        ]
+    },
+    {
+        "id": "inject_telegram_polling",
+        "type": "inject",
+        "z": "tab_baokhoi",
+        "name": "Chu kỳ Poll Telegram (2s)",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "2",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 160,
+        "y": 700,
+        "wires": [
+            [
+                "fn_prepare_poll_req"
+            ]
+        ]
+    },
+    {
+        "id": "fn_prepare_poll_req",
+        "type": "function",
+        "z": "tab_baokhoi",
+        "name": "Chuẩn Bị URL getUpdates",
+        "func": "let botToken = '9010538245:AAF287Z6pvtUNKGlq0cazDsQruk8XrmKR34';\nlet offset = global.get('tele_offset') || 0;\n\nmsg.url = `https://api.telegram.org/bot${botToken}/getUpdates?offset=${offset}&timeout=1`;\nmsg.method = 'GET';\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 420,
+        "y": 700,
+        "wires": [
+            [
+                "http_poll_telegram"
+            ]
+        ]
+    },
+    {
+        "id": "http_poll_telegram",
+        "type": "http request",
+        "z": "tab_baokhoi",
+        "name": "GET Telegram Updates",
+        "method": "use",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 690,
+        "y": 700,
+        "wires": [
+            [
+                "fn_handle_telegram_cmd"
+            ]
+        ]
+    },
+    {
+        "id": "fn_handle_telegram_cmd",
+        "type": "function",
+        "z": "tab_baokhoi",
+        "name": "Phân Tích Lệnh Telegram",
+        "func": "let res = msg.payload;\nif (typeof res === 'string') {\n    try { res = JSON.parse(res); } catch(e) { return null; }\n}\n\nif (!res || !res.ok || !Array.isArray(res.result) || res.result.length === 0) {\n    return null;\n}\n\nlet botToken = '9010538245:AAF287Z6pvtUNKGlq0cazDsQruk8XrmKR34';\nlet lastOffset = 0;\n\nlet fanCmd = null;\nlet buzzCmd = null;\nlet maskCmd = null;\nlet replyMsgs = [];\n\nfor (let item of res.result) {\n    if (item.update_id) {\n        lastOffset = Math.max(lastOffset, item.update_id + 1);\n    }\n    \n    let message = item.message;\n    if (!message || !message.text) continue;\n    \n    let chatId = message.chat.id;\n    global.set('telegram_chat_id', chatId);\n    \n    // Chuẩn hóa lệnh (bỏ khoảng trắng và @botname nếu có)\n    let rawText = message.text.trim();\n    let cmd = rawText.toLowerCase().split('@')[0];\n    let replyText = '';\n    \n    // 0. Lệnh kích hoạt diễn tập 74HC595 (/chua_chay hoặc /test_595)\n    if (cmd === '/chua_chay' || cmd === '/test_595' || cmd === 'chữa cháy' || cmd === '/diễn_tập') {\n        maskCmd = { topic: 'iot/n13_baokhoi/cmd/mask', payload: 'ALL_ON' };\n        replyText = \"🚨 <b>DIỄN TẬP CHỮA CHÁY KHẨN CẤP:</b>\\n\" +\n                    \"Đã kích hoạt đồng loạt toàn bộ 8 kênh qua IC 74HC595 (Van xả nước, Cắt điện, Đèn chớp, 4 Bar khói)!\";\n    }\n    else if (cmd === '/an_toan' || cmd === '/auto_595' || cmd === 'an toàn') {\n        maskCmd = { topic: 'iot/n13_baokhoi/cmd/mask', payload: 'AUTO' };\n        replyText = \"✅ <b>LỆNH THÀNH CÔNG:</b> Đã chuyển hệ thống 74HC595 về chế độ tự động theo cảm biến!\";\n    }\n    // 1. Lệnh tắt còi (/tat_coi)\n    else if (cmd === '/tat_coi' || cmd === 'tắt còi' || cmd === '/tatcoi' || cmd === '/mute') {\n        buzzCmd = { topic: 'iot/n13_baokhoi/cmd/buzzer', payload: 'MUTE' };\n        replyText = \"🔕 <b>LỆNH THÀNH CÔNG:</b> Đã tắt tiếng còi báo động tại hiện trường!\";\n    }\n    // 2. Lệnh bật lại còi (/bat_coi)\n    else if (cmd === '/bat_coi' || cmd === 'bật còi' || cmd === '/batcoi' || cmd === '/unmute') {\n        buzzCmd = { topic: 'iot/n13_baokhoi/cmd/buzzer', payload: 'UNMUTE' };\n        replyText = \"🔔 <b>LỆNH THÀNH CÔNG:</b> Đã bật lại còi báo động!\";\n    }\n    // 3. Lệnh tắt quạt (/tat_quat)\n    else if (cmd === '/tat_quat' || cmd === 'tắt quạt' || cmd === '/tatquat') {\n        fanCmd = { topic: 'iot/n13_baokhoi/cmd/fan', payload: 'OFF' };\n        replyText = \"🌀 <b>LỆNH THÀNH CÔNG:</b> Đã tắt quạt hút khói thủ công!\";\n    }\n    // 4. Lệnh bật quạt (/bat_quat)\n    else if (cmd === '/bat_quat' || cmd === 'bật quạt' || cmd === '/batquat') {\n        fanCmd = { topic: 'iot/n13_baokhoi/cmd/fan', payload: 'ON' };\n        replyText = \"🌀 <b>LỆNH THÀNH CÔNG:</b> Đã bật quạt hút khói cưỡng bức!\";\n    }\n    // 5. Lệnh quạt tự động (/quat_auto)\n    else if (cmd === '/quat_auto' || cmd === 'quạt tự động' || cmd === '/auto') {\n        fanCmd = { topic: 'iot/n13_baokhoi/cmd/fan', payload: 'AUTO' };\n        replyText = \"🔄 <b>LỆNH THÀNH CÔNG:</b> Đã chuyển quạt về chế độ TỰ ĐỘNG!\";\n    }\n    // 6. Lệnh xem trạng thái (/trangthai hoặc /status)\n    else if (cmd === '/trangthai' || cmd === 'trạng thái' || cmd === '/status' || cmd === 'status') {\n        let tel = global.get('last_telemetry') || {};\n        let smokeStr = tel.smoke_ppm != null ? tel.smoke_ppm.toFixed(1) : '0';\n        let tempStr = tel.temperature != null ? tel.temperature.toFixed(1) : '0';\n        let humStr = tel.humidity != null ? tel.humidity.toFixed(1) : '0';\n        let fanStr = tel.fan_state === 'ON' ? 'ĐANG BẬT' : 'ĐANG TẮT';\n        let buzzStr = tel.buzzer_state === 'ON' ? 'ĐANG HÚ' : 'YÊN LẶNG';\n        let alarmStr = tel.alarm_state === 'CRITICAL' ? '🚨 NGUY HIỂM: CÓ SỰ CỐ!' : '✅ AN TOÀN';\n        let maskStr = tel.mask_hex || '0x14';\n        let modeStr = tel.mode || 'AUTO';\n        let nowStr = new Date().toLocaleTimeString('vi-VN');\n        \n        replyText = \"📊 <b>TRẠNG THÁI HỆ THỐNG HIỆN TẠI:</b>\\n\" +\n                    \"━━━━━━━━━━━━━━━━━━━━━━\\n\" +\n                    \"🔥 <b>Khói MQ-2:</b> <b>\" + smokeStr + \" PPM</b> (Ngưỡng: \" + (tel.smoke_th || 400) + \" PPM)\\n\" +\n                    \"🌡️ <b>Nhiệt độ DHT22:</b> <b>\" + tempStr + \" °C</b> (Ngưỡng: \" + (tel.temp_th || 55) + \" °C)\\n\" +\n                    \"💧 <b>Độ ẩm:</b> \" + humStr + \" %\\n\" +\n                    \"🌀 <b>Quạt thông gió:</b> \" + fanStr + \" [\" + modeStr + \"]\\n\" +\n                    \"🔔 <b>Còi Buzzer:</b> \" + buzzStr + \"\\n\" +\n                    \"🔌 <b>Phân vùng 74HC595:</b> <code>\" + maskStr + \"</code>\\n\" +\n                    \"🛡️ <b>Môi trường:</b> \" + alarmStr + \"\\n\" +\n                    \"⏰ <b>Thời gian:</b> \" + nowStr;\n    }\n    // 7. Lệnh trợ giúp (/help hoặc /start)\n    else if (cmd === '/start' || cmd === '/help' || cmd.startsWith('/')) {\n        replyText = \"🤖 <b>HỆ THỐNG BÁO KHÓI & CẢNH BÁO SỚM (NHÓM 13)</b>\\n\" +\n                    \"━━━━━━━━━━━━━━━━━━━━━━\\n\" +\n                    \"👉 <b>Danh sách lệnh điều khiển từ xa:</b>\\n\" +\n                    \"• <code>/trangthai</code> : Kiểm tra toàn bộ thông số thời gian thực\\n\" +\n                    \"• <code>/tat_coi</code> : Tắt tiếng còi báo động\\n\" +\n                    \"• <code>/bat_coi</code> : Bật lại còi báo động\\n\" +\n                    \"• <code>/tat_quat</code> : Tắt quạt hút khói\\n\" +\n                    \"• <code>/bat_quat</code> : Bật quạt hút khói\\n\" +\n                    \"• <code>/quat_auto</code> : Đặt quạt tự động theo cảm biến\\n\" +\n                    \"• <code>/chua_chay</code> : Diễn tập chữa cháy đồng loạt (74HC595)\\n\" +\n                    \"• <code>/an_toan</code> : Khôi phục 74HC595 về tự động\\n\" +\n                    \"━━━━━━━━━━━━━━━━━━━━━━\\n\" +\n                    \"💡 <i>Bạn chỉ cần chạm vào lệnh bất kỳ để gửi ngay!</i>\";\n    }\n    \n    if (replyText) {\n        replyMsgs.push({\n            url: \"https://api.telegram.org/bot\" + botToken + \"/sendMessage\",\n            method: \"POST\",\n            headers: { \"Content-Type\": \"application/json\" },\n            payload: {\n                chat_id: chatId,\n                text: replyText,\n                parse_mode: \"HTML\"\n            }\n        });\n    }\n}\n\n// Ghi nhớ offset mới\nif (lastOffset > 0) {\n    global.set('tele_offset', lastOffset);\n}\n\n// Trả về: Output 1 (Quạt), Output 2 (Còi), Output 3 (Reply Telegram), Output 4 (74HC595 Mask)\nlet outReply = replyMsgs.length > 0 ? (replyMsgs.length === 1 ? replyMsgs[0] : replyMsgs) : null;\nreturn [fanCmd, buzzCmd, outReply, maskCmd];\n",
+        "outputs": 4,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 970,
+        "y": 700,
+        "wires": [
+            [
+                "pub_mqtt_fan"
+            ],
+            [
+                "pub_mqtt_buzzer"
+            ],
+            [
+                "http_send_telegram"
+            ],
+            [
+                "pub_mqtt_mask"
+            ]
+        ]
+    },
+    {
+        "id": "ui_text_hum_status",
+        "type": "ui_template",
+        "z": "tab_baokhoi",
+        "group": "ui_group_monitor",
+        "order": 4,
+        "width": 10,
+        "height": 1,
+        "name": "Thẻ Độ Ẩm & Phân Tích",
+        "label": "",
+        "format": "<div style=\"display: flex; align-items: center; justify-content: space-between; padding: 0 16px; background: #131d2e; border: 1px solid #1e293b; border-radius: 8px; width: 100%; height: 100%; box-sizing: border-box; overflow: hidden;\">\n    <div style=\"display: flex; align-items: center; gap: 8px;\">\n        <i class=\"fa fa-tint\" style=\"color: #38bdf8; font-size: 1.05rem;\"></i>\n        <span style=\"color: #94a3b8; font-size: 0.88rem; font-weight: 500;\">Đánh giá độ ẩm:</span>\n    </div>\n    <div style=\"font-size: 0.88rem;\">\n        <span ng-bind-html=\"msg.payload || '<span style=\\'color:#00E676;font-weight:bold;\\'>✅ Độ ẩm an toàn, lý tưởng (35 - 75%)</span>'\"></span>\n    </div>\n</div>",
+        "layout": "row-spread",
+        "className": "",
+        "x": 720,
+        "y": 280,
+        "wires": [],
+        "storeOutMessages": false,
+        "fwdInMessages": false,
+        "resendOnRefresh": true,
+        "templateScope": "local"
+    },
+    {
+        "id": "ui_global_css",
+        "type": "ui_template",
+        "z": "tab_baokhoi",
+        "group": "ui_group_status",
+        "name": "Global Custom CSS Theme",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "format": "<style>\n@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');\n\nhtml, body, .md-body-1, .md-body-2, .md-subhead, .md-title, .md-headline {\n    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;\n}\n\nbody {\n    background: radial-gradient(circle at 50% 0%, #172554 0%, #0b0f19 80%) fixed !important;\n    color: #e2e8f0 !important;\n}\n\n/* Center Dashboard */\n.nr-dashboard-theme {\n    max-width: 1140px !important;\n    margin: 0 auto !important;\n}\n\n/* Card Styling */\n.nr-dashboard-card {\n    background: #0f172a !important;\n    border: 1px solid rgba(255, 255, 255, 0.08) !important;\n    border-radius: 12px !important;\n    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35) !important;\n}\n\n.nr-dashboard-cardpanel-title {\n    font-weight: 700 !important;\n    font-size: 0.95rem !important;\n    letter-spacing: 0.04em !important;\n    color: #38bdf8 !important;\n    text-transform: uppercase !important;\n    padding: 10px 14px !important;\n}\n\n.md-button {\n    border-radius: 8px !important;\n    font-weight: 600 !important;\n    text-transform: none !important;\n    font-size: 0.88rem !important;\n}\n\nmd-slider .md-track.md-track-fill {\n    background: #0288D1 !important;\n}\nmd-slider .md-thumb:after {\n    background-color: #0288D1 !important;\n    border-color: #0288D1 !important;\n}\n</style>",
+        "storeOutMessages": false,
+        "fwdInMessages": false,
+        "resendOnRefresh": true,
+        "templateScope": "global",
+        "className": "",
+        "x": 750,
+        "y": 20,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "ui_template_595_status",
+        "type": "ui_template",
+        "z": "tab_baokhoi",
+        "group": "ui_group_control",
+        "name": "Bảng Giám Sát Phân Vùng 74HC595",
+        "order": 10,
+        "width": 10,
+        "height": 2,
+        "format": "<div style=\"background: #131d2e; border: 1px solid #1e293b; border-radius: 8px; padding: 4px 12px; width: 100%; height: 100%; box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column; justify-content: space-around;\">\n    <div style=\"display: flex; justify-content: space-between; align-items: center;\">\n        <span style=\"color: #38bdf8; font-size: 0.82rem; font-weight: 700; text-transform: uppercase;\">\n            <i class=\"fa fa-microchip\"></i> Phân Vùng Chấp Hành (74HC595)\n        </span>\n        <span style=\"font-family: monospace; font-size: 0.88rem; font-weight: 700; color: #FFB300; background: rgba(0,0,0,0.3); padding: 1px 6px; border-radius: 4px;\">\n            Mặt nạ: {{msg.payload.mask_hex || '0x00'}}\n        </span>\n    </div>\n    <div style=\"display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; font-size: 0.74rem;\">\n        <div style=\"background: {{msg.payload.sprinkler ? '#0288D1' : '#1e293b'}}; color: {{msg.payload.sprinkler ? '#FFFFFF' : '#94a3b8'}}; padding: 3px 2px; border-radius: 4px; text-align: center; font-weight: 600;\">\n            💦 Van xả\n        </div>\n        <div style=\"background: {{msg.payload.power ? '#D32F2F' : '#1e293b'}}; color: {{msg.payload.power ? '#FFFFFF' : '#94a3b8'}}; padding: 3px 2px; border-radius: 4px; text-align: center; font-weight: 600;\">\n            ⚡ Cắt điện\n        </div>\n        <div style=\"background: {{msg.payload.exit ? '#00E676' : '#1e293b'}}; color: {{msg.payload.exit ? '#000000' : '#94a3b8'}}; padding: 3px 2px; border-radius: 4px; text-align: center; font-weight: 600;\">\n            🚪 Thoát hiểm\n        </div>\n        <div style=\"background: {{msg.payload.strobe ? '#FF1744' : '#1e293b'}}; color: {{msg.payload.strobe ? '#FFFFFF' : '#94a3b8'}}; padding: 3px 2px; border-radius: 4px; text-align: center; font-weight: 600;\">\n            🚨 Đèn chớp\n        </div>\n        <div style=\"background: {{msg.payload.bar1 ? '#00E676' : '#1e293b'}}; color: {{msg.payload.bar1 ? '#000000' : '#64748b'}}; padding: 3px 2px; border-radius: 4px; text-align: center; font-weight: 600;\">\n            Bar 1\n        </div>\n        <div style=\"background: {{msg.payload.bar2 ? '#FFD600' : '#1e293b'}}; color: {{msg.payload.bar2 ? '#000000' : '#64748b'}}; padding: 3px 2px; border-radius: 4px; text-align: center; font-weight: 600;\">\n            Bar 2\n        </div>\n        <div style=\"background: {{msg.payload.bar3 ? '#FF9100' : '#1e293b'}}; color: {{msg.payload.bar3 ? '#000000' : '#64748b'}}; padding: 3px 2px; border-radius: 4px; text-align: center; font-weight: 600;\">\n            Bar 3\n        </div>\n        <div style=\"background: {{msg.payload.bar4 ? '#FF1744' : '#1e293b'}}; color: {{msg.payload.bar4 ? '#FFFFFF' : '#64748b'}}; padding: 3px 2px; border-radius: 4px; text-align: center; font-weight: 600;\">\n            Bar 4\n        </div>\n    </div>\n</div>",
+        "storeOutMessages": false,
+        "fwdInMessages": false,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 720,
+        "y": 420,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "ui_btn_595_emergency",
+        "type": "ui_button",
+        "z": "tab_baokhoi",
+        "name": "Nút Diễn Tập 74HC595 (0xFF)",
+        "group": "ui_group_control",
+        "order": 11,
+        "width": 5,
+        "height": 1,
+        "passthru": false,
+        "label": "DIỄN TẬP (0xFF)",
+        "tooltip": "Kích hoạt đồng loạt 8 kênh phân vùng chữa cháy",
+        "color": "#FFFFFF",
+        "bgcolor": "#E65100",
+        "icon": "fa-fire-extinguisher",
+        "payload": "ALL_ON",
+        "payloadType": "str",
+        "topic": "iot/n13_baokhoi/cmd/mask",
+        "topicType": "str",
+        "x": 410,
+        "y": 420,
+        "wires": [
+            [
+                "pub_mqtt_mask",
+                "fn_ui_toast"
+            ]
+        ]
+    },
+    {
+        "id": "ui_btn_595_auto",
+        "type": "ui_button",
+        "z": "tab_baokhoi",
+        "name": "Nút Đặt 74HC595 Auto",
+        "group": "ui_group_control",
+        "order": 12,
+        "width": 5,
+        "height": 1,
+        "passthru": false,
+        "label": "ĐẶT 595 AUTO",
+        "tooltip": "Đưa 74HC595 về chế độ tự động theo cảm biến",
+        "color": "#FFFFFF",
+        "bgcolor": "#00838F",
+        "icon": "fa-refresh",
+        "payload": "AUTO",
+        "payloadType": "str",
+        "topic": "iot/n13_baokhoi/cmd/mask",
+        "topicType": "str",
+        "x": 410,
+        "y": 460,
+        "wires": [
+            [
+                "pub_mqtt_mask",
+                "fn_ui_toast"
+            ]
+        ]
+    },
+    {
+        "id": "pub_mqtt_mask",
+        "type": "mqtt out",
+        "z": "tab_baokhoi",
+        "name": "Pub Lệnh 74HC595 (iot/n13_baokhoi/cmd/mask)",
+        "topic": "iot/n13_baokhoi/cmd/mask",
+        "qos": "0",
+        "retain": "false",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "mqtt_broker_hivemq",
+        "x": 800,
+        "y": 460,
+        "wires": []
+    },
+    {
+        "id": "trigger_offline_watchdog",
+        "type": "trigger",
+        "z": "tab_baokhoi",
+        "name": "Watchdog Mất Tín Hiệu (6s)",
+        "op1": "",
+        "op2": "OFFLINE",
+        "op1type": "nul",
+        "op2type": "str",
+        "duration": "6",
+        "extend": true,
+        "overrideDelay": false,
+        "units": "s",
+        "reset": "",
+        "bytopic": "all",
+        "topic": "topic",
+        "outputs": 1,
+        "x": 180,
+        "y": 190,
+        "wires": [
+            [
+                "fn_reset_offline"
+            ]
+        ]
+    },
+    {
+        "id": "sub_mqtt_status",
+        "type": "mqtt in",
+        "z": "tab_baokhoi",
+        "name": "Sub LWT Status (iot/n13_baokhoi/status)",
+        "topic": "iot/n13_baokhoi/status",
+        "qos": "0",
+        "datatype": "utf8",
+        "broker": "mqtt_broker_hivemq",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 180,
+        "y": 240,
+        "wires": [
+            [
+                "fn_reset_offline"
+            ]
+        ]
+    },
+    {
+        "id": "inject_startup_offline",
+        "type": "inject",
+        "z": "tab_baokhoi",
+        "name": "Khởi tạo trạng thái ban đầu",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 0.3,
+        "topic": "",
+        "payload": "OFFLINE",
+        "payloadType": "str",
+        "x": 180,
+        "y": 290,
+        "wires": [
+            [
+                "fn_reset_offline"
+            ]
+        ]
+    },
+    {
+        "id": "fn_reset_offline",
+        "type": "function",
+        "z": "tab_baokhoi",
+        "name": "Reset Giao Diện Khi Ngừng Mạch",
+        "func": "let val = String(msg.payload || '').trim().toUpperCase();\nif (val !== 'OFFLINE') return null;\n\nglobal.set('last_telemetry', null);\n\nlet msgSmoke   = { payload: 0 };\nlet msgChart   = { payload: [] };\nlet msgHum     = { payload: 0 };\nlet msgStatus  = {\n    payload: {\n        isOffline: true,\n        isAlarm: false,\n        smoke: '--',\n        temp: '--',\n        humidity: '--',\n        fan: 'OFF',\n        buzzer: 'OFF',\n        mode: 'AUTO',\n        time: '--:--:--'\n    }\n};\nlet msgFan      = { payload: 'OFF' };\nlet msgBuzzer   = { payload: '🔕 Chưa kết nối' };\nlet msgFanText  = { payload: '⏸️ Chưa kết nối' };\nlet msgSmokeTh  = { payload: 400 };\nlet msgTempTh   = { payload: 55 };\nlet msgHumStat  = { payload: '<span style=\"color: #94a3b8; font-weight: bold;\">⏳ Đang chờ dữ liệu cảm biến...</span>' };\nlet msg595      = {\n    payload: {\n        mask: 0,\n        mask_hex: '0x00',\n        sprinkler: false,\n        power: false,\n        exit: false,\n        strobe: false,\n        bar1: false,\n        bar2: false,\n        bar3: false,\n        bar4: false\n    }\n};\n\nreturn [msgSmoke, msgChart, msgHum, msgStatus, msgFan, msgBuzzer, msgFanText, msgSmokeTh, msgTempTh, msgHumStat, msg595];",
+        "outputs": 11,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 450,
+        "y": 240,
+        "wires": [
+            [
+                "ui_gauge_smoke"
+            ],
+            [
+                "ui_chart_temp"
+            ],
+            [
+                "ui_gauge_hum"
+            ],
+            [
+                "ui_template_status"
+            ],
+            [
+                "ui_switch_fan"
+            ],
+            [
+                "ui_text_buzzer"
+            ],
+            [
+                "ui_text_fanstate"
+            ],
+            [
+                "ui_text_current_th",
+                "ui_slider_set_th"
+            ],
+            [
+                "ui_text_current_temp_th",
+                "ui_slider_set_temp_th"
+            ],
+            [
+                "ui_text_hum_status"
+            ],
+            [
+                "ui_template_595_status"
+            ]
+        ]
+    },
+    {
+        "id": "fn_ui_toast",
+        "type": "function",
+        "z": "tab_baokhoi",
+        "name": "Phản Hồi Thao Tác Nút Bấm",
+        "func": "let tel = global.get('last_telemetry');\nlet cmd = String(msg.payload || '');\nlet topic = String(msg.topic || '');\nif (!tel) {\n    return {\n        topic: 'Thiết bị đang OFFLINE',\n        payload: 'Mạch ESP32 chưa kết nối! Lệnh \"' + cmd + '\" chưa thể thực thi.'\n    };\n}\nlet label = 'Đã gửi lệnh: ' + cmd;\nif (topic.includes('/fan')) label = 'Đã gửi lệnh Quạt: ' + cmd;\nelse if (topic.includes('/buzzer')) label = 'Đã gửi lệnh Còi: ' + cmd;\nelse if (topic.includes('/mask')) label = 'Đã gửi lệnh 74HC595: ' + cmd;\nelse if (topic.includes('/threshold')) label = 'Đã cập nhật ngưỡng mới!';\nreturn { topic: 'Thao tác thành công', payload: label };",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 720,
+        "y": 540,
+        "wires": [
+            [
+                "ui_toast_feedback"
+            ]
+        ]
+    },
+    {
+        "id": "ui_toast_feedback",
+        "type": "ui_toast",
+        "z": "tab_baokhoi",
+        "position": "top right",
+        "displayTime": "2.5",
+        "highlight": "",
+        "sendall": true,
+        "outputs": 0,
+        "ok": "OK",
+        "cancel": "",
+        "raw": false,
+        "className": "",
+        "topic": "",
+        "name": "Thông Báo Nổi UI",
+        "x": 960,
+        "y": 540,
+        "wires": []
+    }
+]
